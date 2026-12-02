@@ -8,6 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import assert from "node:assert/strict";
 
 const FUNCTION_PATH = path.join(
   process.cwd(),
@@ -148,3 +149,11 @@ if (failures > 0) {
   process.exit(1);
 }
 console.log(`CloudFront function: all ${passed} checks passed.`);
+
+const protocolScript = readFileSync(
+  path.join(process.cwd(), "scripts", "ensure-cloudfront-viewer-protocol.sh"),
+  "utf8",
+);
+assert.match(protocolScript, /ViewerProtocolPolicy = "redirect-to-https"/);
+assert.doesNotMatch(protocolScript, /ViewerProtocolPolicy = "allow-all"/);
+console.log("Viewer protocol script forces redirect-to-https.");

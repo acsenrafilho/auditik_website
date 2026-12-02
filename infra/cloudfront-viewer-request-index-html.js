@@ -8,14 +8,17 @@
  * 1. 301 known legacy paths → live apex URLs (querystring preserved, any host)
  * 2. 301 old WordPress archives (/tag/, /category/, /author/) → /blog/ (any host)
  * 3. 301 /beneficio/* → /convenios/ (any host)
- * 4. 301 www or plain HTTP → https://auditik.com.br (path + querystring) in one hop
+ * 4. 301 www → https://auditik.com.br (path + querystring) in one hop
  * 5. 301 apex page paths without trailing slash → same path with slash
  * 6. Rewrite directory URLs to .../index.html for S3
  *
- * Steps 1–3 run before the host/protocol check so www or HTTP + legacy is a single 301.
- * HTTP is visible only when the behavior ViewerProtocolPolicy is allow-all.
- * redirect-to-https answers first (http://www → https://www) and the function never
- * sees the request, which leaves a second hop to the apex.
+ * Steps 1–3 run before the host check so www plus a legacy path is a single 301.
+ * Plain HTTP on the apex is not visible here: CloudFront does not send
+ * cloudfront-forwarded-proto to a viewer-request function. The distribution
+ * policy redirect-to-https answers http://auditik.com.br with one 301 to
+ * https://auditik.com.br before this function runs. The same policy answers
+ * http://www with https://www first, so that host takes a second hop.
+ * isInsecureHttp stays as a fallback when the header is present.
  *
  * Without the rewrite, a refresh on `/contato/` asks S3 for the object key `contato/`,
  * which does not exist — S3 returns an XML AccessDenied error. Missing objects still
@@ -61,8 +64,9 @@ function handler(event) {
     );
   }
 
-  // www or plain HTTP → one 301 to https apex. Missing proto is treated as HTTPS
-  // so unit tests and CloudFront test-function events keep the previous behavior.
+  // www, or plain HTTP when the proto header is present → one 301 to https apex.
+  // A missing proto is treated as HTTPS: viewer-request does not receive it,
+  // and the distribution policy already redirected HTTP.
   if (host === WWW_HOST || isInsecureHttp(request)) {
     return redirectResponse(
       "https://" + APEX_HOST + ensurePageTrailingSlash(uri) + buildQueryString(request),

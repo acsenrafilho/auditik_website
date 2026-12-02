@@ -92,7 +92,7 @@ export function Header() {
               alt="Auditik - Soluções Auditivas"
               width={120}
               height={80}
-              priority
+              priority={currentPath !== "/"}
               className="object-contain"
             />
           </div>

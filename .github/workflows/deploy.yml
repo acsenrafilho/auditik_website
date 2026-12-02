@@ -52,6 +52,9 @@ jobs:
       - name: Test JSON-LD schema
         run: npm run test:schema
 
+      - name: Test triagem callout
+        run: npx tsx --test lib/triagem-callout.test.ts
+
       # Fails fast before tina:build / next build if GitHub Variables or Secrets are missing or invalid.
       # Tracking: GTM-KHQP88V (GA4/Ads/Meta). Cutover: NEXT_PUBLIC_GTM_ID_META=empty
       # (GitHub cannot store blank vars) + NEXT_PUBLIC_META_LEAD_BROWSER_FBQ=false
@@ -254,8 +257,8 @@ jobs:
           aws cloudfront publish-function --name "$CF_FUNCTION_NAME" --if-match "$ETAG" \
             --query 'FunctionSummary.FunctionMetadata.[Stage,LastModifiedTime]' --output text
 
-      # HTTP must reach the function. redirect-to-https would 301 to https://www first.
-      - name: Let viewer-request function see HTTP
+      # HTTP on the apex is a CloudFront 301. The function does not see that request.
+      - name: Force redirect-to-https on viewer-request behaviors
         env:
           CLOUDFRONT_DISTRIBUTION_ID: ${{ env.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
