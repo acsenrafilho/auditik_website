@@ -17,6 +17,11 @@ import { ClinicCityLinks } from "@components/Clinic/ClinicCityLinks";
 import { WhatsAppLeadButton } from "@components/Common/WhatsAppLeadButton";
 import { APP_ROUTES, SUBS_APARELHOS_ROUTES } from "@lib/routes";
 
+const HERO_IMAGE_MOBILE =
+  "/images/philips/optimized/background/Philips_HearLink50_miniRITE_H1-2024_C116DarkBeige_Angle90_Close-up_In-On-Ear_MS-6152_Woman_640x427px.webp";
+const HERO_IMAGE_DESKTOP =
+  "/images/philips/optimized/background/Philips_HearLink50_miniRITE_H1-2024_C116DarkBeige_Angle90_Close-up_In-On-Ear_MS-6152_Woman_1200x800px.webp";
+
 export default function Home() {
   const [testimonialsIndex, setTestimonialsIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -305,6 +310,22 @@ export default function Home() {
             __html: JSON.stringify(piracicabaClinicSchema),
           }}
         />
+        <link
+          rel="preload"
+          as="image"
+          href={HERO_IMAGE_MOBILE}
+          type="image/webp"
+          media="(max-width: 768px)"
+          fetchPriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href={HERO_IMAGE_DESKTOP}
+          type="image/webp"
+          media="(min-width: 769px)"
+          fetchPriority="high"
+        />
       </Head>
       <Header />
       <main>
@@ -364,17 +385,19 @@ export default function Home() {
                   <picture>
                     <source
                       media="(max-width: 768px)"
-                      srcSet="/images/philips/optimized/background/Philips_HearLink50_miniRITE_H1-2024_C116DarkBeige_Angle90_Close-up_In-On-Ear_MS-6152_Woman_640x427px.webp"
+                      srcSet={HERO_IMAGE_MOBILE}
                       type="image/webp"
                     />
-                    <Image
+                    {/* next/image priority preloads the desktop src with no media query. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       alt="Mulher usando aparelho auditivo Philips HearLink em um ambiente moderno"
-                      src="/images/philips/optimized/background/Philips_HearLink50_miniRITE_H1-2024_C116DarkBeige_Angle90_Close-up_In-On-Ear_MS-6152_Woman_1200x800px.webp"
+                      src={HERO_IMAGE_DESKTOP}
                       width={840}
                       height={560}
+                      fetchPriority="high"
+                      decoding="async"
                       className="w-full h-[320px] md:h-[420px] object-cover object-center scale-105 group-hover:scale-100 transition-transform duration-1000"
-                      priority
-                      sizes="(max-width: 768px) 100vw, 520px"
                     />
                   </picture>
                 </div>

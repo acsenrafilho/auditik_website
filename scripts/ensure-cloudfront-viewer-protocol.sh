@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Let the viewer-request function see HTTP.
+# Force HTTP on the apex to a single 301.
 #
-# CloudFront's redirect-to-https policy answers http://www.auditik.com.br with
-# https://www.auditik.com.br before the function runs, so the apex canonical
-# redirect becomes a second hop. Behaviors that already associate a
-# viewer-request CloudFront Function move from redirect-to-https to allow-all.
-# The function then returns one 301 to https://auditik.com.br/...
-# Behaviors without that function are left unchanged.
+# The viewer-request function never sees cloudfront-forwarded-proto, so plain
+# HTTP on auditik.com.br was served as 200. Behaviors that associate that
+# function use ViewerProtocolPolicy redirect-to-https: CloudFront answers
+# http://auditik.com.br with one 301 to https://auditik.com.br before the
+# function runs. http://www then takes two hops (https://www, then the
+# function 301s to the apex). Behaviors without the function are left unchanged.
 #
 # Usage:
 #   CLOUDFRONT_DISTRIBUTION_ID=E... ./scripts/ensure-cloudfront-viewer-protocol.sh
@@ -34,21 +34,21 @@ jq '
     ((.FunctionAssociations.Items // [])
       | map(select(.EventType == "viewer-request"))
       | length) > 0;
-  def relax:
-    if has_viewer_fn and .ViewerProtocolPolicy == "redirect-to-https"
-    then .ViewerProtocolPolicy = "allow-all"
+  def force_https:
+    if has_viewer_fn and .ViewerProtocolPolicy != "redirect-to-https"
+    then .ViewerProtocolPolicy = "redirect-to-https"
     else .
     end;
   .DistributionConfig
-  | .DefaultCacheBehavior |= relax
+  | .DefaultCacheBehavior |= force_https
   | if ((.CacheBehaviors.Quantity // 0) > 0)
-    then .CacheBehaviors.Items |= map(relax)
+    then .CacheBehaviors.Items |= map(force_https)
     else .
     end
 ' "${tmp}" >"${tmp}.config"
 
 if cmp -s <(jq -S '.DistributionConfig' "${tmp}") <(jq -S '.' "${tmp}.config"); then
-  echo "Distribution ${DISTRIBUTION_ID} already lets the viewer-request function see HTTP."
+  echo "Distribution ${DISTRIBUTION_ID} already redirects HTTP to HTTPS where a viewer-request function is attached."
   rm -f "${tmp}" "${tmp}.config"
   exit 0
 fi
@@ -59,4 +59,4 @@ aws cloudfront update-distribution \
   --distribution-config "file://${tmp}.config" >/dev/null
 
 rm -f "${tmp}" "${tmp}.config"
-echo "Viewer protocol policy set to allow-all where a viewer-request function is attached (${DISTRIBUTION_ID})."
+echo "Viewer protocol policy set to redirect-to-https where a viewer-request function is attached (${DISTRIBUTION_ID})."

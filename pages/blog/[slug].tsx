@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { GetStaticPaths, GetStaticProps } from "next";
 
+import { TriagemAuditivaCallout } from "@components/Blog/TriagemAuditivaCallout";
 import { Header } from "@components/Header";
 import { WhatsAppLeadButton } from "@components/Common/WhatsAppLeadButton";
+import { shouldShowTriagemCallout } from "@lib/triagem-callout";
 import { trackButtonClick } from "@lib/analytics";
 import {
   generateArticleSchema,
@@ -185,6 +187,7 @@ export default function BlogPostPage({
               <article className="prose prose-lg markdown-content">
                 <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
               </article>
+              {shouldShowTriagemCallout(post.topics) && <TriagemAuditivaCallout />}
               {post.faq.length > 0 && (
                 <section className="mt-12" aria-labelledby="faq-artigo">
                   <h2
