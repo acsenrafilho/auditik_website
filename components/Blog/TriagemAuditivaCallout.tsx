@@ -3,7 +3,13 @@ import Link from "next/link";
 import { trackButtonClick } from "@lib/analytics";
 import { SUBS_APARELHOS_ROUTES } from "@lib/routes";
 
-export function TriagemAuditivaCallout() {
+export function TriagemAuditivaCallout({
+  trackingName = "blog_callout_triagem",
+  section = "triagem_callout",
+}: {
+  trackingName?: string;
+  section?: string;
+} = {}) {
   return (
     <aside
       className="mt-12 rounded-3xl border border-blue-50 bg-bg-light-blue px-6 py-5"
@@ -20,7 +26,7 @@ export function TriagemAuditivaCallout() {
       <Link
         href={SUBS_APARELHOS_ROUTES.triagemAuditiva}
         onClick={() =>
-          trackButtonClick("blog_callout_triagem", { section: "triagem_callout" })
+          trackButtonClick(trackingName, { section })
         }
         className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-auditik-blue px-6 py-3 font-bold text-white transition-colors hover:bg-auditik-dark-blue"
       >

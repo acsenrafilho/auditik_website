@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import type { GetStaticProps } from "next";
 
 import { Header } from "@components/Header";
+import { TriagemAuditivaFooter } from "@components/Common/TriagemAuditivaFooter";
 import { WhatsAppLeadButton } from "@components/Common/WhatsAppLeadButton";
 import { trackButtonClick } from "@lib/analytics";
 import { getSEOMeta } from "@lib/seo";
@@ -626,6 +627,7 @@ export default function BlogIndexPage({
           </div>
         </section>
       </main>
+      <TriagemAuditivaFooter />
     </>
   );
 }

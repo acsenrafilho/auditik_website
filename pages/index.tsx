@@ -13,6 +13,7 @@ import { submitLeadToCRM, formatBrazilPhone, isValidBrazilPhone } from "@lib/lea
 import { WHATSAPP_LEAD_CITIES } from "@lib/whatsapp-cities";
 import { markThankYouSuccess } from "@lib/thank-you";
 import { Header } from "@components/Header";
+import { TriagemAuditivaCallout } from "@components/Blog/TriagemAuditivaCallout";
 import { ClinicCityLinks } from "@components/Clinic/ClinicCityLinks";
 import { WhatsAppLeadButton } from "@components/Common/WhatsAppLeadButton";
 import { APP_ROUTES, SUBS_APARELHOS_ROUTES } from "@lib/routes";
@@ -967,6 +968,12 @@ export default function Home() {
           </div>
         </section>
         <ClinicCityLinks />
+        <div className="container-wide pb-16">
+          <TriagemAuditivaCallout
+            trackingName="home_callout_triagem"
+            section="home_triagem"
+          />
+        </div>
       </main>
 
       {/* Footer */}

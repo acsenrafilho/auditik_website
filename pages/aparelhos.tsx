@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Header } from "@components/Header";
+import { TriagemAuditivaFooter } from "@components/Common/TriagemAuditivaFooter";
 import { WhatsAppLeadButton } from "@components/Common/WhatsAppLeadButton";
 import { trackButtonClick } from "@lib/analytics";
 import { getSEOMeta, absoluteUrl } from "@lib/seo";
@@ -922,6 +923,7 @@ export default function AparelhosPage() {
           </div>
         </section>
       </main>
+      <TriagemAuditivaFooter />
     </>
   );
 }
