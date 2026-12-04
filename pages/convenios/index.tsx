@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import type { GetStaticProps } from "next";
 
 import { Header } from "@components/Header";
+import { TriagemAuditivaFooter } from "@components/Common/TriagemAuditivaFooter";
 import { trackButtonClick } from "@lib/analytics";
 import {
   CONVENIO_AREAS,
@@ -561,6 +562,7 @@ export default function ConveniosPage({ partners }: ConveniosPageProps) {
           </div>
         </section>
       </main>
+      <TriagemAuditivaFooter />
     </>
   );
 }

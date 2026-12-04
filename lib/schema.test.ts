@@ -69,6 +69,24 @@ test("Organization and Piracicaba MedicalClinic list the YouTube channel", () =>
   assert.equal(generateLocalBusinessSchema("piracicaba")["@type"], "MedicalClinic");
 });
 
+test("Piracicaba MedicalClinic publishes the Maps aggregate rating", () => {
+  const piracicaba = generateLocalBusinessSchema("piracicaba");
+  assert.deepEqual(piracicaba.aggregateRating, {
+    "@type": "AggregateRating",
+    ratingValue: "5.0",
+    reviewCount: 239,
+    bestRating: "5",
+    worstRating: "1",
+  });
+
+  for (const location of ["americana", "sao-pedro", "charqueada"] as const) {
+    assert.equal(
+      "aggregateRating" in generateLocalBusinessSchema(location),
+      false,
+    );
+  }
+});
+
 test("Americana street uses Luíza spelling", () => {
   const schema = generateLocalBusinessSchema("americana");
   assert.match(schema.address.streetAddress, /Luíza/);

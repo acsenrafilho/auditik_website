@@ -179,6 +179,18 @@ export const generateLocalBusinessSchema = (
     })),
     priceRange: "$$",
     sameAs: [...AUDITIK_SAME_AS],
+    // 239 avaliações 5,0 são da ficha de Piracicaba (dez/2026). As outras unidades não herdam esse bloco.
+    ...(location === "piracicaba"
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "5.0",
+            reviewCount: 239,
+            bestRating: "5",
+            worstRating: "1",
+          },
+        }
+      : {}),
   };
 };
 

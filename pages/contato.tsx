@@ -3,6 +3,7 @@ import Head from "next/head";
 import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { Header } from "@components/Header";
+import { TriagemAuditivaFooter } from "@components/Common/TriagemAuditivaFooter";
 import {
   trackFormSubmit,
   trackButtonClick,
@@ -474,6 +475,7 @@ export default function ContatoPage() {
           </div>
         </section>
       </main>
+      <TriagemAuditivaFooter />
     </>
   );
 }
